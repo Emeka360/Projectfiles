@@ -1,0 +1,36 @@
+{
+  "skill": "instagram-content",
+  "workspace": "ICM pipeline: stages/01_brief -> 02_hooks -> 03_draft -> 04_checks -> 05_deliver",
+  "test_cases": [
+    {
+      "input": "Write a Reel about reducing proposal time",
+      "should_trigger": true,
+      "expected_route": "stages/01_brief"
+    },
+    {
+      "input": "Make this Instagram caption sound more like me",
+      "should_trigger": true,
+      "expected_route": "CONTEXT.md#standalone-requests, caption revision"
+    },
+    {
+      "input": "Score my hook options for a Reel",
+      "should_trigger": true,
+      "expected_route": "CONTEXT.md#standalone-requests, hook scoring"
+    },
+    {
+      "input": "Is this draft ready to post?",
+      "should_trigger": true,
+      "expected_route": "CONTEXT.md#standalone-requests, draft readiness"
+    },
+    {
+      "input": "What's the weather today",
+      "should_trigger": false,
+      "expected_route": null
+    },
+    {
+      "input": "Help me write a LinkedIn post",
+      "should_trigger": false,
+      "expected_route": null
+    }
+  ]
+}

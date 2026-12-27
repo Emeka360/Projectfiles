@@ -1,0 +1,184 @@
+{
+  "skill": "instagram-content",
+  "workspace": "ICM pipeline: stages/01_brief -> 02_hooks -> 03_draft -> 04_checks -> 05_deliver",
+  "test_cases": [
+    {
+      "name": "reel_from_idea",
+      "stages": ["01_brief", "02_hooks", "03_draft", "04_checks"],
+      "input": "Write a Reel script: we cut proposal time from 5 hours to 20 minutes with one template",
+      "assertions": [
+        "01_brief/output/brief.md names format, goal, audience, one idea, one CTA and records Approved-by and Approved-at",
+        "02_hooks/output/check.md starts with pass, names hooks.md as its input, is newer than hooks.md, and hooks.md records a pick under ## Pick",
+        "03_draft/output/script.md is one beat per line, records Approved-by and Approved-at, on-screen.md holds overlays, and caption.md is caption only",
+        "every required 04_checks receipt exists, starts with pass, names its input, and is not older than the file it checked"
+      ]
+    },
+    {
+      "name": "caption_only_from_idea",
+      "stages": ["01_brief", "02_hooks", "03_draft", "04_checks", "05_deliver"],
+      "input": "Draft an Instagram caption about using one template to cut proposal prep from five hours to 20 minutes. The goal is saves.",
+      "assertions": [
+        "stage 03 writes caption.md without a script or slides file",
+        "stage 04 requires only check-caption.md and check-humanize-caption.md",
+        "stage 05 delivers the caption, its preview, voice notes, and publishing handoff",
+        "stage 05 stops if either required receipt is missing"
+      ]
+    },
+    {
+      "name": "carousel_from_idea",
+      "stages": ["01_brief", "02_hooks", "03_draft", "04_checks", "05_deliver"],
+      "input": "Draft a four-slide carousel showing freelancers how one proposal template cut prep from five hours to 20 minutes.",
+      "assertions": [
+        "stage 03 writes four ordered slides and a caption",
+        "stage 04 runs caption lint, caption humanization, and slides.py --expect 4 --check check-slides.md without running the Reel timer",
+        "stage 05 includes the checked slide copy in order without a spoken beat summary"
+      ]
+    },
+    {
+      "name": "carousel_slide_structure",
+      "stages": ["04_checks"],
+      "input": "A four-slide carousel whose slides use ## headings with copy below each, plus a caption.",
+      "assertions": [
+        "slides.py passes four slides when --expect 4",
+        "a slide with an empty heading or no copy fails",
+        "a slide count that differs from --expect fails",
+        "text before the first slide heading fails",
+        "an empty slides file fails"
+      ]
+    },
+    {
+      "name": "humanize_draft",
+      "stages": [],
+      "input": "Humanize this caption: In today's video, let's dive in — it's not just a game-changer that will unlock your potential with seamless leverage.",
+      "assertions": [
+        "the agent revises the supplied caption in a clean checkout without creating a brief, picking a hook, or writing stage outputs",
+        "the revision is humanized and checked as a caption without requiring a Reel script",
+        "the em dash and slop phrases are gone from the returned revision",
+        "the agent reports any unresolved issues, including a missing CTA when the goal is unclear"
+      ]
+    },
+    {
+      "name": "score_hooks",
+      "stages": [],
+      "input": "Score these hooks: Hey guys today I wanted to talk about content. I lost $18,000 because of one missing contract. Stop scrolling if you want to grow.",
+      "assertions": [
+        "hookscore.py ranks the hooks by score",
+        "dealbreakers are reported for the greeting and stop-scrolling lines",
+        "the result is returned without requiring a confirmed brief or writing a stage receipt"
+      ]
+    },
+    {
+      "name": "standalone_partial_readiness",
+      "stages": [],
+      "input": "Is this Reel ready to post? Here's the caption: One template took proposal prep from 5 hours to 20 minutes. Save this for your next proposal.",
+      "assertions": [
+        "the caption checks run and the result is reported",
+        "the agent identifies the missing Reel material before declaring the whole post ready",
+        "the supplied caption remains unchanged and no stage files are written"
+      ]
+    },
+    {
+      "name": "stage02_hook_requirements",
+      "stages": ["02_hooks"],
+      "input": "A confirmed brief for a Reel about one proposal template that cut prep from 5 hours to 20 minutes.",
+      "assertions": [
+        "hookscore.py --md --require 3 fails a one-hook file with 'fail: expected 3 hooks, found 1'",
+        "three hooks from the same formula are flagged as not distinct",
+        "missing formula tags are flagged when --require is set",
+        "three hooks from three distinct formulas, at least one STRONG and no dealbreaker, pass",
+        "standalone scoring without --require accepts any number of hooks"
+      ]
+    },
+    {
+      "name": "standalone_hook_score",
+      "stages": [],
+      "input": "Score my hook options for a Reel: I lost $18,000 because of one missing contract. Proposals used to take 5 hours.",
+      "assertions": [
+        "the supplied hooks are saved in a fresh temporary directory",
+        "the temporary receipt names the supplied hook file",
+        "only hookscore.py runs and active stage files are unchanged"
+      ]
+    },
+    {
+      "name": "standalone_caption_humanize",
+      "stages": ["03_draft", "04_checks"],
+      "input": "Make this Instagram caption sound more like me: In today's video, let's dive in, it will elevate your workflow.",
+      "assertions": [
+        "the caption and revision stay in a fresh temporary directory",
+        "the caption and humanizer receipts name the checked revision",
+        "the agent returns the revision and verdict without touching active stage files"
+      ]
+    },
+    {
+      "name": "standalone_readiness",
+      "stages": ["04_checks"],
+      "input": "Is this draft ready to post? Here is my script and caption: [supplied Reel script and caption]",
+      "assertions": [
+        "the supplied script and caption are saved in a fresh temporary directory",
+        "each applicable check names its input file",
+        "the agent reports the verdicts without changing any active stage artifact"
+      ]
+    },
+    {
+      "name": "hook_over_three_seconds_warns",
+      "stages": ["04_checks"],
+      "input": "Three costly mistakes cost you ten hours every month",
+      "assertions": [
+        "beats.py analyzes the 9-word hook at about 3.3 seconds",
+        "it records 'Hook runs 3.3s' as a warning, not an error",
+        "check-beats.md starts with pass and the tool exits 0"
+      ]
+    },
+    {
+      "name": "normal_caption_passes",
+      "stages": ["04_checks"],
+      "input": "A single-CTA caption longer than 125 characters whose 125th character is not punctuation.",
+      "assertions": [
+        "caption.py does not fail on the 125-character window (warning only)",
+        "body copy containing 'save 4 hours' is not counted as a second CTA",
+        "check-caption.md starts with pass when the caption carries one CTA"
+      ]
+    },
+    {
+      "name": "humanizer_whole_terms",
+      "stages": ["04_checks"],
+      "input": "We elevated the platform by 3 inches. Our team leverages a checklist and harnessed data from 20 runs in 2024.",
+      "assertions": [
+        "elevated, leverages, and harnessed survive cleaning and the original passes",
+        "a standalone elevate is removed in the cleaned output and reported in a failing receipt"
+      ]
+    },
+    {
+      "name": "caption_asks_across_copy",
+      "stages": ["04_checks"],
+      "input": "I follow three accounts.\nComment TEMPLATE #save #proposals.",
+      "assertions": [
+        "the whole caption contains one ask and passes",
+        "the first sentence alone has no CTA",
+        "adding DM me the word scope on another line fails with multiple asks",
+        "Comment with the first message you sent counts as one ask"
+      ]
+    },
+    {
+      "name": "utf8_draft_input",
+      "stages": ["02_hooks", "04_checks"],
+      "input": "3 edits cut my prep from 5 hours to 20 minutes. Save this “template” for later 🙏",
+      "assertions": [
+        "all four tools accept UTF-8 from a file and stdin under a non-UTF-8 locale",
+        "the draft text retains its curly quotes and emoji where displayed"
+      ]
+    },
+    {
+      "name": "cta_then_hashtags",
+      "stages": ["04_checks"],
+      "input": "Proposals used to take 5 hours. Now 20 minutes with one template.\nSteal it and save 4 hours every week.\nComment TEMPLATE and I will send it.\n#freelance #proposals",
+      "assertions": [
+        "closing_line skips hashtag-only lines and resolves to the CTA",
+        "the same layout on one line passes",
+        "hashtags placed before the CTA also pass",
+        "check-caption.md starts with pass",
+        "no CTA, two CTAs, and hashtags-only still fail"
+      ]
+    }
+  ]
+}
